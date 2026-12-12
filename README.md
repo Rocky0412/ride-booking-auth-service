@@ -67,58 +67,206 @@ The Authentication Service acts as a centralized authentication provider for the
 | Gradle | Build Automation |
 | REST API | Client-Service Communication |
 
-## 📂 Project Structure
 
-```text
-AuthService/
-│
-├── src/main/java/org/example/authservice/
-│   │
-│   ├── Controllers/
-│   │   ├── DriverAuthenticationController.java
-│   │   └── PassengerAuthenticationController.java
-│   │
-│   ├── DTOS/
-│   │   ├── Drivers/
-│   │   │   └── DriverLoginDTO.java
-│   │   ├── Passengers/
-│   │   │   └── PassengerLoginDTO.java
-│   │   ├── LoginDTO.java
-│   │   └── LoginResponseDTO.java
-│   │
-│   ├── Entity/
-│   │   ├── DriverAuth.java
-│   │   └── PassengerAuth.java
-│   │
-│   ├── Repositories/
-│   │   ├── DriverAuthRepository.java
-│   │   └── PassengerAuthRepository.java
-│   │
-│   ├── Services/
-│   │   ├── DriverService.java
-│   │   ├── PassengerService.java
-│   │   └── JwtUtilities/
-│   │       └── JwtService.java
-│   │
-│   └── Config/
-│       └── SecurityConfiguration.java
-│
-└── src/main/resources/
-    └── application.properties
-```
-
-*Note: The structure above is illustrative; adjust it according to your actual project packages.*
 
 ## 🔗 REST API Endpoints
 
 Base URL:
 
 ```text
-http://localhost:8085
+http://localhost:PORT
 ```
 
 ### 1. Passenger Authentication
 
 | Method | Endpoint | Description |
 |---|---|---|
-| POST | `/api
+| POST | `/api/v1/auth/passenger/registration` | Register a new passenger |
+| POST | `/api/v1/auth/passenger/login` | Authenticate passenger |
+| POST | `/api/v1/auth/passenger/logout` | Passenger logout |
+
+### 2. Driver Authentication
+
+| Method | Endpoint | Description |
+|---|---|---|
+| POST | `/api/v1/auth/driver/registration` | Register a new driver |
+| POST | `/api/v1/auth/driver/login` | Authenticate driver |
+
+## 📌 API Usage
+
+### Passenger Registration
+
+**POST**
+```http
+/api/v1/auth/passenger/registration
+```
+
+Example request:
+
+```json
+{
+  "email": "passenger@example.com",
+  "password": "Password@123"
+}
+```
+
+### Passenger Login
+
+**POST**
+```http
+/api/v1/auth/passenger/login
+```
+
+Example request:
+
+```json
+{
+  "email": "passenger@example.com",
+  "password": "Password@123"
+}
+```
+
+Expected behavior:
+- Validate passenger credentials.
+- Generate JWT after successful authentication.
+- Set JWT in an HTTP-only cookie.
+- Return login response.
+
+### Driver Registration
+
+**POST**
+```http
+/api/v1/auth/driver/registration
+```
+
+Example request:
+
+```json
+{
+  "email": "driver@example.com",
+  "password": "Password@123"
+}
+```
+
+*Adjust request fields according to your actual DTO.*
+
+### Driver Login
+
+**POST**
+```http
+/api/v1/auth/driver/login
+```
+
+Expected behavior:
+- Verify driver credentials.
+- Generate JWT upon successful authentication.
+- Set the JWT cookie.
+- Return authentication response.
+
+## 🔐 Security Design
+
+### JWT Authentication
+
+The service uses JSON Web Tokens to authenticate users across the Ride Booking ecosystem.
+
+JWT can contain claims such as:
+
+- Subject (email or user identifier).
+- User role.
+- Account type (PASSENGER / DRIVER).
+- Expiration timestamp.
+
+### HTTP-only Cookies
+
+JWT tokens are stored in HTTP-only cookies to prevent JavaScript from directly accessing the token.
+
+Recommended production cookie configuration:
+
+- `HttpOnly = true`
+- `Secure = true`
+- `SameSite = Lax` or an appropriate cross-site policy.
+- Configured expiration time.
+
+### Password Security
+
+Passwords should never be stored as plain text.
+
+Spring Security's `PasswordEncoder` is used to hash passwords before persistence and verify them during login.
+
+### Stateless Authentication
+
+The service uses stateless authentication, where each request is authenticated using the JWT rather than relying on an HTTP session.
+
+## ⚙️ Running the Application
+
+### Prerequisites
+
+- Java 25
+- MySQL 9.x
+- Gradle
+- IntelliJ IDEA (recommended)
+
+### 1. Clone the Repository
+
+```bash
+git clone https://github.com/Rocky0412/ride-booking-auth-service.git
+
+cd ride-booking-auth-service
+```
+
+### 2. Configure Database
+
+Update `application.properties` with your MySQL configuration.
+
+```properties
+spring.datasource.url=jdbc:mysql://localhost:3306/ride_booking_auth
+spring.datasource.username=YOUR_USERNAME
+spring.datasource.password=YOUR_PASSWORD
+```
+
+### 3. Run the Application
+
+```bash
+./gradlew bootRun
+```
+
+The application will start at:
+
+```text
+http://localhost:8085
+```
+
+## 🧪 Testing
+
+You can test the authentication APIs using Postman.
+
+Recommended test sequence:
+
+1. Register a passenger.
+2. Login as a passenger.
+3. Verify the JWT cookie.
+4. Access a protected endpoint.
+5. Register a driver.
+6. Login as a driver.
+7. Verify driver authentication.
+
+## 🔮 Future Enhancements
+
+- Refresh Token implementation.
+- Role-based authorization.
+- Token expiration and renewal.
+- Centralized authentication across microservices.
+- API Gateway integration.
+- Redis-based token blacklist for logout.
+- Rate limiting and brute-force protection.
+- Email and OTP verification.
+
+## 👨‍💻 Author
+
+**Rocky Tapader**
+
+GitHub: [Rocky0412](https://github.com/Rocky0412)
+
+---
+
+⭐ If you find this project useful, consider giving it a star!
